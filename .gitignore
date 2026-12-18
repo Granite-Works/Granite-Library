@@ -1,0 +1,16 @@
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+.gradle/
+build/
+htmlReport/
+.cursor/
+*.log
+run/
+__pycache__/
+*.pyc
