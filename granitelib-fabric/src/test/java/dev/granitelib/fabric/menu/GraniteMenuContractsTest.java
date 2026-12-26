@@ -30,5 +30,11 @@ class GraniteMenuContractsTest {
         assertNull(GraniteMenuHistory.back(player));
         assertEquals("skills", GraniteMenuHistory.current(player));
         GraniteMenuHistory.clear(player);
+        GraniteMenuHistory.remember(player, GraniteMenuHistory.Place.of("skills"));
+        GraniteMenuHistory.remember(player, GraniteMenuHistory.Place.of("stat_info"));
+        assertEquals("stat_info", GraniteMenuHistory.current(player));
+        GraniteMenuHistory.popCurrent(player);
+        assertEquals("skills", GraniteMenuHistory.current(player));
+        GraniteMenuHistory.clear(player);
     }
 }

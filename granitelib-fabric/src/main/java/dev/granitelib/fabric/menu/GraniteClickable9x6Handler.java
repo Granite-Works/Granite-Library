@@ -1,5 +1,7 @@
 package dev.granitelib.fabric.menu;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -7,9 +9,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Consumer;
 
 /**
  * 6×9 {@link MenuType#GENERIC_9x6} container. Top slots never allow item movement; when
@@ -25,7 +30,7 @@ public final class GraniteClickable9x6Handler extends ChestMenu {
     public static final int ROWS = 6;
     public static final int CONTAINER_SLOTS = ROWS * 9;
 
-    private final @Nullable GraniteTopSlotClickHandler topClick;
+    private @Nullable GraniteTopSlotClickHandler topClick;
 
     public GraniteClickable9x6Handler(
             int syncId,
@@ -54,11 +59,11 @@ public final class GraniteClickable9x6Handler extends ChestMenu {
     /** Top-grid slot that shows a fixed stack and reports itself as neither takeable nor placeable. */
     private static final class DisplaySlot extends Slot {
 
-        private final ItemStack display;
+        private ItemStack display;
 
         private DisplaySlot(Container container, int containerSlot, int x, int y, ItemStack display) {
             super(container, containerSlot, x, y);
-            this.display = display.isEmpty() ? ItemStack.EMPTY : display.copy();
+            replaceDisplay(display);
         }
 
         @Override
@@ -100,6 +105,47 @@ public final class GraniteClickable9x6Handler extends ChestMenu {
         public boolean isHighlightable() {
             return true;
         }
+
+        private void replaceDisplay(ItemStack stack) {
+            display = stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack.copy();
+        }
+    }
+
+    /**
+     * Updates visible top-grid stacks without closing the menu (keeps client hover stable on paging).
+     */
+    public void repopulateDisplaySlots(Consumer<SimpleContainer> fill) {
+        refreshDisplayAndHandler(fill, null);
+    }
+
+    /**
+     * Refreshes visible stacks and optionally replaces the top-slot click handler (same screen, stable hover).
+     */
+    public void refreshDisplayAndHandler(
+            Consumer<SimpleContainer> fill, @Nullable GraniteTopSlotClickHandler newTopClick) {
+        if (fill == null) {
+            return;
+        }
+        if (newTopClick != null) {
+            topClick = newTopClick;
+        }
+        SimpleContainer scratch = new SimpleContainer(CONTAINER_SLOTS);
+        fill.accept(scratch);
+        for (int i = 0; i < CONTAINER_SLOTS; i++) {
+            Slot slot = slots.get(i);
+            if (slot instanceof DisplaySlot displaySlot) {
+                displaySlot.replaceDisplay(scratch.getItem(i));
+            }
+        }
+        broadcastChanges();
+    }
+
+    /** Updates the chest header without closing the menu (same container id). */
+    public void resendTitle(ServerPlayer player, Component title) {
+        if (player == null || title == null) {
+            return;
+        }
+        player.connection.send(new ClientboundOpenScreenPacket(containerId, getType(), title));
     }
 
     @Override

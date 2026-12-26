@@ -40,4 +40,46 @@ public final class GraniteContainerMenus {
                         new GraniteClickable9x6Handler(syncId, playerInventory, inv, topClick),
                 title));
     }
+
+    /**
+     * If the player already has a {@link GraniteClickable9x6Handler} open, refresh its display grid
+     * instead of opening a new screen (preserves client slot hover on paging).
+     *
+     * @return true when the open menu was refreshed
+     */
+    public static boolean repopulateOpenClickable9x6(ServerPlayer player, Consumer<SimpleContainer> populate) {
+        return repopulateOpenClickable9x6(player, null, populate, null);
+    }
+
+    /**
+     * Same as {@link #repopulateOpenClickable9x6(ServerPlayer, Consumer)} but swaps the top click handler
+     * when {@code topClick} is non-null (e.g. skills hub → level progression without a new screen).
+     */
+    public static boolean repopulateOpenClickable9x6(
+            ServerPlayer player,
+            Consumer<SimpleContainer> populate,
+            @Nullable GraniteTopSlotClickHandler topClick) {
+        return repopulateOpenClickable9x6(player, null, populate, topClick);
+    }
+
+    /**
+     * Refreshes grid + optional handler; {@code title} updates the client chest header when non-null.
+     */
+    public static boolean repopulateOpenClickable9x6(
+            ServerPlayer player,
+            @Nullable Component title,
+            Consumer<SimpleContainer> populate,
+            @Nullable GraniteTopSlotClickHandler topClick) {
+        if (player == null || populate == null) {
+            return false;
+        }
+        if (player.containerMenu instanceof GraniteClickable9x6Handler handler) {
+            handler.refreshDisplayAndHandler(populate, topClick);
+            if (title != null) {
+                handler.resendTitle(player, title);
+            }
+            return true;
+        }
+        return false;
+    }
 }

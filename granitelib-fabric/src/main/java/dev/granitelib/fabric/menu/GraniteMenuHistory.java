@@ -94,4 +94,19 @@ public final class GraniteMenuHistory {
     public static void clear(UUID playerId) {
         OPEN.remove(playerId);
     }
+
+    /** Drops the current menu entry when backing out in-place (avoids duplicate stack frames). */
+    public static void popCurrent(UUID playerId) {
+        if (playerId == null) {
+            return;
+        }
+        Deque<Place> stack = OPEN.get(playerId);
+        if (stack == null || stack.isEmpty()) {
+            return;
+        }
+        stack.removeLast();
+        if (stack.isEmpty()) {
+            OPEN.remove(playerId);
+        }
+    }
 }
