@@ -1,7 +1,5 @@
 package dev.granitelib.fabric.menu;
 
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -138,14 +136,7 @@ public final class GraniteClickable9x6Handler extends ChestMenu {
             }
         }
         broadcastChanges();
-    }
-
-    /** Updates the chest header without closing the menu (same container id). */
-    public void resendTitle(ServerPlayer player, Component title) {
-        if (player == null || title == null) {
-            return;
-        }
-        player.connection.send(new ClientboundOpenScreenPacket(containerId, getType(), title));
+        sendAllDataToRemote();
     }
 
     @Override

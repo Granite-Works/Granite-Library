@@ -75,9 +75,7 @@ public final class GraniteContainerMenus {
         }
         if (player.containerMenu instanceof GraniteClickable9x6Handler handler) {
             handler.refreshDisplayAndHandler(populate, topClick);
-            if (title != null) {
-                handler.resendTitle(player, title);
-            }
+            // Title refresh is skipped: OpenScreen clears client icons without a reliable resync.
             return true;
         }
         return false;
